@@ -8,6 +8,10 @@
 <link rel="canonical" href="https://samt-qa.github.io/husam-game/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حُسام">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:title" content="حُسام: سيفُ الواحة · Husam: Sword of the Oasis">
@@ -153,8 +157,17 @@ body[data-mode=title] #title{opacity:1;pointer-events:auto}
 <div id="dlg" role="dialog" aria-live="polite"><div><div class="sadu"></div><section><b></b><p></p><svg viewBox="0 0 20 14"><path d="M0 0h20L10 14z"/></svg></section></div></div>
 <div id="rot"><svg viewBox="0 0 60 60"><rect x="18" y="6" width="24" height="48" rx="4"/><path d="M27 48h6"/></svg>أدِر جوالك إلى الوضع الأفقي<br>لتبدأ الرحلة</div>
 <div id="fade"><svg viewBox="-50 -50 100 100"><rect x="-30" y="-30" width="60" height="60"/><rect x="-30" y="-30" width="60" height="60" transform="rotate(45)"/></svg><p>تُنصَب الخيام…</p></div>
-<script>/* لغة شاشة التحميل، قبل أن تصل اللعبة. البقية في src/16_lang.js */
-try{if(localStorage.husam_lang==='en'){var h=document.documentElement;h.lang='en';h.dir='ltr';document.title='Husam: Sword of the Oasis';document.querySelector('#fade p').textContent='Pitching the tents…';var r=document.querySelector('#rot').childNodes;r[1].data='Turn your phone sideways';r[3].data='to begin the journey'}}catch(e){}</script>
+<div id="lp" role="dialog" aria-label="اختر اللغة · Choose a language" data-noi18n hidden><div class="sadu"></div><svg viewBox="-50 -50 100 100" aria-hidden="true"><rect x="-30" y="-30" width="60" height="60"/><rect x="-30" y="-30" width="60" height="60" transform="rotate(45)"/></svg><div class="q"><b lang="ar" dir="rtl">اختر اللغة</b><b lang="en" dir="ltr">Choose a language</b></div><div class="o"><button data-l="ar" lang="ar" dir="rtl">العربية</button><button data-l="en" lang="en" dir="ltr">English</button></div></div>
+<style>#lp{position:fixed;inset:0;z-index:50;background:#2a1510;color:var(--cream);display:grid;place-content:center;justify-items:center;gap:clamp(12px,4vh,26px);padding:24px;text-align:center}#lp .sadu{position:absolute;inset:0 0 auto}#lp svg{width:clamp(44px,12vh,74px);fill:var(--red);stroke:var(--cream);stroke-width:3}#lp .q{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px;font:600 clamp(19px,5.4vh,27px)/1.5 "Reem Kufi",Tahoma,sans-serif}#lp [lang=en]{word-spacing:.16em}#lp .o{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}#lp button{min-width:210px;min-height:72px;padding:8px 26px;background:var(--cream);color:var(--ink);border-radius:4px;font:700 27px/1.3 "Reem Kufi",Tahoma,sans-serif}#lp button:is(:hover,:focus-visible){background:var(--red);color:var(--cream)}</style>
+<script>/* لغة شاشة التحميل واختيار اللغة أول مرة، قبل أن تصل اللعبة. البقية في src/16_lang.js */
+(function(){var D=document,lp=D.getElementById('lp'),l='';try{l=localStorage.husam_lang||''}catch(e){}
+function en(){var h=D.documentElement;h.lang='en';h.dir='ltr';D.title='Husam: Sword of the Oasis';D.querySelector('#fade p').textContent='Pitching the tents…';var r=D.querySelector('#rot').childNodes;r[1].data='Turn your phone sideways';r[3].data='to begin the journey'}
+if(l){if(l==='en')en();return}
+var B=[].slice.call(lp.querySelectorAll('button')),ar=(navigator.languages||[navigator.language]).some(function(x){return /^ar/i.test(x)});lp.hidden=false;B[ar?0:1].focus();
+function key(e){if(e.key==='Tab')return;e.stopImmediatePropagation();if(/^Arrow/.test(e.key)){e.preventDefault();B[D.activeElement===B[0]?1:0].focus()}}
+addEventListener('keydown',key,true);
+B.forEach(function(b){b.onclick=function(){var v=b.dataset.l;window.husamLang=v;try{localStorage.husam_lang=v}catch(e){}
+removeEventListener('keydown',key,true);lp.remove();if(window.husamSet)window.husamSet(v);else if(v==='en')en()}})})()</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 /* ============================================================
@@ -190,7 +203,7 @@ const I18N = {
   /* نصٌّ للعرض: ما لا نعرفه يبقى كما هو ويُسجَّل للفاحص */
   t(t) { if (!this.en || typeof t !== 'string' || !t) return t; const r = this.core(t); if (r === undefined) { this.miss.add(t); return this.digits(t); } return r; }
 };
-try { if (localStorage[I18N.KEY] === 'en') I18N.lang = 'en'; } catch { }
+if (window.husamLang) I18N.lang = window.husamLang; else try { if (localStorage[I18N.KEY] === 'en') I18N.lang = 'en'; } catch { }
 
 /* ============================================================
    ١) الأساس: رياضيات، ضجيج، هندسة مساعدة
@@ -6581,6 +6594,11 @@ I18N.add({
   'انسخ الملاحظة والتقرير': 'Copy note and report', 'افتح نموذج GitHub': 'Open GitHub form', 'نُسخ. الصقه في رسالة وأرسله إلينا.': 'Copied. Paste it in a message and send it to us.',
   'لم يسمح المتصفح بالنسخ. حدّد النص وانسخه بيدك.': 'The browser didn\'t allow copying. Select the text and copy it by hand.', 'إن لم يُفتح النموذج فانسخ الملاحظة والتقرير بدلًا منه.': 'If the form didn\'t open, copy the note and report instead.',
 });
+/* 15c_full.js */
+I18N.add({
+  'ملء الشاشة:': 'Full screen:', 'لم يسمح المتصفح بملء الشاشة': 'The browser didn\'t allow full screen', 'المس الشاشة لتدور وحدها': 'Tap to turn it for you',
+  'من زر المشاركة اختر «إضافة إلى الشاشة الرئيسية» ثم افتح اللعبة منها': 'From the Share button, choose Add to Home Screen, then open the game from there',
+});
 
 /* ============================================================
    ١٦) ضمُّ الأجزاء: قائمة استراحة مرتّبة، دكان بألسنة، شاشة تحكم حسب الجهاز،
@@ -6688,7 +6706,7 @@ Object.assign(G, { TQ, PERCH, SHOP, HELP, PM, TBTN, remOf, KEYM, poll: dt => pol
 /* ============================================================
    ١٦) تقرير اللعب والملاحظات: يبقى على جهاز اللاعب، ولا يُرسل شيء إلا إذا نسخه أو فتح النموذج بنفسه
    ============================================================ */
-const VER = '0.9', REPO = 'https://github.com/samt-qa/husam-game';
+const VER = '0.9.3', REPO = 'https://github.com/samt-qa/husam-game';
 const RPT = {
   K: 'husam_rpt', d: { lv: {}, n: 0 }, sv: 0, tx: '',
   load() { try { const o = JSON.parse(localStorage[this.K] || 'null'); if (o?.lv) this.d = o; } catch { } },
@@ -6725,6 +6743,26 @@ wrapFn(UI, 'init', function (b) { b.call(this); const u = $('#pause [data-a=unse
 .rpt [data-in]{font:500 16px/1.5 Tajawal;word-break:normal}.rpt [data-out]{font-size:12px;white-space:pre;overflow:auto}.rpt .bt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}`; document.head.append(s); }
 
 /* ============================================================
+   ١٧أ) ملء الشاشة: يبدأ مع الرحلة وحده، ويتذكّر من أغلقه، ويوقف اللعب إذا خرج منه اللاعب
+   ============================================================ */
+const FS = {
+  K: 'husam_fs', on: true, root: document.documentElement, app: matchMedia('(display-mode:fullscreen)').matches || matchMedia('(display-mode:standalone)').matches || navigator.standalone === true,
+  get el() { return document.fullscreenElement || document.webkitFullscreenElement; }, get can() { return !!(this.root.requestFullscreen || this.root.webkitRequestFullscreen) && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true); },
+  load() { try { this.on = localStorage[this.K] !== '0'; } catch { } }, keep(v) { this.on = v; try { localStorage[this.K] = v ? '1' : '0'; } catch { } },
+  async enter() { if (this.app || this.el || !this.can) return !!this.el; const r = this.root; try { await (r.requestFullscreen ? r.requestFullscreen({ navigationUI: 'hide' }) : r.webkitRequestFullscreen()); } catch { return false; } if (COARSE) screen.orientation?.lock?.('landscape')?.catch?.(() => { }); return true; },
+  exit() { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => { }); },
+  label() { for (const e of document.querySelectorAll('[data-a=full] span')) e.textContent = this.el ? 'مفعّل' : 'مغلق'; }
+};
+FS.load();
+UI.full = async () => { if (FS.el) { FS.keep(false); return FS.exit(); } FS.keep(true); if (!await FS.enter()) UI.toast(FS.can ? 'لم يسمح المتصفح بملء الشاشة' : 'من زر المشاركة اختر «إضافة إلى الشاشة الرئيسية» ثم افتح اللعبة منها'); };
+/* لا يسمح المتصفح بملء الشاشة إلا بلمسة من اللاعب: نغتنم لمسة البدء والمتابعة */
+document.addEventListener('click', e => { if (FS.on && e.target.closest?.('#title [data-a=start],#title [data-a=cont],#title [data-a=map],#title [data-a=modes],#pause [data-a=back],#rot,#lp button')) FS.enter(); }, true);
+for (const k of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(k, () => { FS.label(); if (!FS.el) setTimeout(() => { if (G.mode === 'play' && !FS.el) UI.togglePause(); }, 0); });
+{ const b = $('#title [data-a=full]'); b.innerHTML = 'ملء الشاشة: <span>مغلق</span>'; if (FS.app) b.remove();
+  if (FS.can && !FS.app) { const t = document.createElement('b'); t.textContent = 'المس الشاشة لتدور وحدها'; t.style.cssText = 'font:700 17px/1.5 Tajawal;padding:8px 18px;background:var(--red);border-radius:4px'; $('#rot').append(t); } }
+wrapFn(UI, 'init', function (b) { b.call(this); if (FS.app) return; const n = document.createElement('button'); n.dataset.a = 'full'; n.innerHTML = 'ملء الشاشة: <span>مغلق</span>'; n.onclick = () => { SFX.play('ui'); UI.full(); }; $('#pause .list.set').prepend(n); FS.label(); });
+
+/* ============================================================
    ١٧) وصل اللغة بالصفحة: زرّ التبديل، ومراقبة النصوص، واتجاه الصفحة. القاموس في 15_en.js.
    يُقرأ آخر الملفات. في العربية: لا مراقبة ولا أنماط، فلا يتغيّر شيء
    ============================================================ */
@@ -6747,6 +6785,7 @@ const LNG = {
   },
   set(l) { if (I18N.lang === l) return; I18N.lang = l; try { localStorage[I18N.KEY] = l; } catch { } this.apply(); }
 };
+window.husamSet = l => LNG.set(l);
 UI.lang = () => LNG.set(I18N.en ? 'ar' : 'en');
 /* الحوار يُكتب حرفًا حرفًا، فنترجمه كاملًا قبل أن يبدأ */
 { const o = tale; tale = function (L, done) { return o(I18N.en ? L.map(([w, t]) => [I18N.t(w), I18N.t(t)]) : L, done); }; if (G.world) G.world.tale = tale; }
@@ -6758,9 +6797,9 @@ UI.lang = () => LNG.set(I18N.en ? 'ar' : 'en');
   wrapFn(AP, 'render', function (b) { b.call(this); if (!I18N.en) return; flip($('.snd')); for (const e of document.querySelectorAll('.snd [data-v]')) for (const k of ['onpointerdown', 'onpointermove']) { const f = e[k]; e[k] = q => { const r = e.getBoundingClientRect(); return f({ pointerId: q.pointerId, clientX: r.left + r.right - q.clientX }); }; } }); }
 /* الزرّان: في شاشة البداية وفي الاستراحة. كلٌّ منهما مكتوبٌ باللغة التي ينقل إليها */
 { const mk = c => { const b = document.createElement('button'); b.type = 'button'; b.dataset.a = 'lang'; b.dataset.noi18n = ''; b.className = c; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3C6.5 8 6.5 16 12 21C17.5 16 17.5 8 12 3"/></svg><span></span>'; return b; };
-  $('#title .opts').append(mk('lng')); $('#pause section').append(mk('lng')); const s = document.createElement('style'); s.textContent = `
+  $('#title').append(mk('lng top')); $('#pause section').append(mk('lng')); const s = document.createElement('style'); s.textContent = `
 .lng svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-4px;margin-inline-end:7px}.lng span{font:700 16px/1.4 Tajawal}
-#pause section{position:relative}#pause .lng{position:absolute;top:10px;inset-inline-end:14px;min-height:40px;padding:4px 14px;background:#ead6b0;border-radius:20px}#pause .lng:is(:hover,:focus-visible){background:var(--teal);color:var(--cream)}
+#title .top{position:absolute;top:calc(16px + var(--t));inset-inline-end:calc(18px + var(--l));min-height:46px;padding:6px 20px;background:var(--cream);color:var(--ink);border-radius:23px;box-shadow:0 3px 12px rgba(40,14,4,.45)}#title .top span{font-size:18px}#title .top:is(:hover,:focus-visible){background:var(--teal);color:var(--cream)}html[lang=en] #title .top{inset-inline-end:calc(18px + var(--r))}#pause section{position:relative}#pause .lng{position:absolute;top:10px;inset-inline-end:14px;min-height:40px;padding:4px 14px;background:#ead6b0;border-radius:20px}#pause .lng:is(:hover,:focus-visible){background:var(--teal);color:var(--cream)}
 html[lang=en] #hp{border-radius:11px 3px 3px 11px}html[lang=en] :is(#hp i,#hp em,#boss i,#boss em,#hud2 i){inset:0 auto 0 0}
 html[lang=en] #hud2 div{border-radius:10px 3px 3px 10px}html[lang=en] #hud2 small{float:right}html[lang=en] #hud2{left:auto;right:calc(18px + var(--r))}
 html[lang=en] #chain{left:auto;right:calc(20px + var(--r));direction:ltr}

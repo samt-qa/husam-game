@@ -14,7 +14,7 @@
 
 </div>
 
-> **نسخة تجريبية 0.9.** نبحث عن ملاحظاتكم: أين علقتم، وأين مللتم، وكيف كان الأداء على أجهزتكم.
+> **نسخة تجريبية 0.9.2.** نبحث عن ملاحظاتكم: أين علقتم، وأين مللتم، وكيف كان الأداء على أجهزتكم.
 
 <table>
 <tr><td width="50%"><img src="media/village.jpg" alt="حُسام في سوق القرية بين الجرار والسدو"></td><td width="50%"><img src="media/coast.jpg" alt="الساحل: شراع ونخلة وصقر يرافق حُسام"></td></tr>
@@ -78,7 +78,7 @@
 
 ### [▶ Play now](https://samt-qa.github.io/husam-game/)
 
-Choose **English** on the title screen.
+The game opens in English unless Arabic is among your browser languages. Switch any time with the button at the top of the title screen.
 
 - **12 levels in two chapters,** from the oasis and the coast to pearl diving, a horse chase and a night among the sails.
 - **Sword, spear, daggers and bow,** with rolls, parries, arrow deflection and six bosses.
@@ -88,7 +88,7 @@ Choose **English** on the title screen.
 
 **Controls:** arrows or A/D to move, Space to jump, J to attack, Shift to roll, Esc to pause. The rest are under Controls in the game.
 
-**This is test version 0.9, and we want your feedback.** Choose **Send feedback** in the game, or [open an issue](https://github.com/samt-qa/husam-game/issues/new?template=play-note.yml). The play report stays on your device unless you send it.
+**This is test version 0.9.2, and we want your feedback.** Choose **Send feedback** in the game, or [open an issue](https://github.com/samt-qa/husam-game/issues/new?template=play-note.yml). The play report stays on your device unless you send it.
 
 © 2026-2027 [Samt](https://samt.qa). All rights reserved. See [LICENSE](LICENSE).
 
