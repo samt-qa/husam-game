@@ -14,7 +14,7 @@
 
 </div>
 
-> **نسخة تجريبية 0.9.4.** نبحث عن ملاحظاتكم: أين علقتم، وأين مللتم، وكيف كان الأداء على أجهزتكم.
+> **نسخة تجريبية 0.9.5.** نبحث عن ملاحظاتكم: أين علقتم، وأين مللتم، وكيف كان الأداء على أجهزتكم.
 
 <table>
 <tr><td width="50%"><img src="media/village.jpg" alt="حُسام في سوق القرية بين الجرار والسدو"></td><td width="50%"><img src="media/coast.jpg" alt="الساحل: شراع ونخلة وصقر يرافق حُسام"></td></tr>
@@ -88,7 +88,7 @@ The game asks for your language the first time you open it. You can switch any t
 
 **Controls:** arrows or A/D to move, Space to jump, J to attack, Shift to roll, Esc to pause. The rest are under Controls in the game.
 
-**This is test version 0.9.4, and we want your feedback.** Choose **Send feedback** in the game, or [open an issue](https://github.com/samt-qa/husam-game/issues/new?template=play-note.yml). The play report stays on your device unless you send it.
+**This is test version 0.9.5, and we want your feedback.** Choose **Send feedback** in the game, or [open an issue](https://github.com/samt-qa/husam-game/issues/new?template=play-note.yml). The play report stays on your device unless you send it.
 
 © 2026-2027 [Samt](https://samt.qa). All rights reserved. See [LICENSE](LICENSE).
 

@@ -4692,7 +4692,7 @@ Object.assign(G, {
   wave() { const f = this.fight, W = this.W, n = f.w.length; UI.toast(n > 1 ? `الموجة ${AR(f.i + 1)} من ${AR(n)}` : 'كمين!'); f.e = f.w[f.i].map(([K, x, o = {}, dy = 0], i) => { const gy = f.y ?? W.rimY(x), e = this.add(new K(x, gy + dy, { lim: f.range, ...o })); if (!e.fly && !(e instanceof SnakeFoe) && !(e instanceof Archer)) e.st = 'chase'; e.cd = .8 + i * .45; FX.puff(x, gy + dy, 14, { sp: 4, s: 1.5 }); if (!dy) FX.sand(x, gy, 14); return e; }); f.i++; SFX.play('growl'); },
   gain(k, done) { const [n, d, f, tip] = GAINS[k], s = this.save, p = this.pl; f(s); UI.mode('scene'); p.st = 'cine'; p.pose = 'hold'; p.t = 0; p.vx = 0; p.face = 1; this.refreshSword(); if (k.startsWith('sword')) { p.pose = 'win'; p.rig.sheath(false); p.combat = 0; } SFX.play('chest'); FX.motes(p.x, p.y + 2, 40, '#ffe2a0', 3); UI.card(n, d); this.focus = [p.x, p.y + 1.3, 9]; UI.hud(); this.after(2.3, () => { p.st = 'move'; p.pose = null; this.focus = null; UI.mode('play'); this.checkpointSave(); tip && UI.tip(tip); done?.(); }); },
   refreshSword() { const r = this.pl.rig, t = this.save.sword; if (t >= 0 && r.tier !== t) r.setSword(t); r.scab.visible = r.sword.visible = t >= 0; },
-  prompt(o, t, act) { this.near = { o, t, act }; },
+  prompt(o, t, act) { /* الأقرب إلى البطل أولى، والصندوق المغلق يسبق الباب الملاصق له */ const d = abs(o.x - this.pl.x) - (o.lid ? 1 : 0); if (this.near && this.near.d <= d) return; this.near = { o, t, act, d }; },
   flashL(x, y, c, I) { this.fxL.position.set(x, y, 1.2); this.fxL.color.set(c); this.fxL.intensity = I; },
   /* الإضاءة والجو */
   applyEnv(e) {
@@ -6706,7 +6706,7 @@ Object.assign(G, { TQ, PERCH, SHOP, HELP, PM, TBTN, remOf, KEYM, poll: dt => pol
 /* ============================================================
    ١٦) تقرير اللعب والملاحظات: يبقى على جهاز اللاعب، ولا يُرسل شيء إلا إذا نسخه أو فتح النموذج بنفسه
    ============================================================ */
-const VER = '0.9.4', REPO = 'https://github.com/samt-qa/husam-game';
+const VER = '0.9.5', REPO = 'https://github.com/samt-qa/husam-game';
 const RPT = {
   K: 'husam_rpt', d: { lv: {}, n: 0 }, sv: 0, tx: '',
   load() { try { const o = JSON.parse(localStorage[this.K] || 'null'); if (o?.lv) this.d = o; } catch { } },
@@ -6767,9 +6767,9 @@ wrapFn(UI, 'init', function (b) { b.call(this); if (FS.app) return; const n = do
    لا يمنعهما إلا إيقاف اللمسة نفسها من أولها
    ============================================================ */
 const TCH = {
-  free: 'textarea,input,a,#hud button,#dlg,#prompt,#skip', meta: $('meta[name=viewport]'), t: 0,
+  free: 'textarea,input,a,#hud button,#dlg,#skip', meta: $('meta[name=viewport]'), t: 0,
   /* سطح اللعب: الأزرار والعصا والمشهد. القوائم تبقى على حالها لتعمل النقرة والتمرير */
-  game(e) { const q = e.target; return !!q.closest?.('#ctl,[data-k],#c') && !q.closest(this.free); },
+  game(e) { const q = e.target; return !!q.closest?.('#ctl,[data-k],#c,#prompt') && !q.closest(this.free); },
   zoomed() { return (window.visualViewport?.scale || 1) > 1.02 || scrollX || scrollY; },
   /* من علقت صفحته مكبّرة تعود إلى حجمها: إعادة كتابة الوسم تجبر المتصفح على إعادة القياس */
   reset() { const n = performance.now(); if (n - this.t < 700 || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || !this.zoomed()) return; this.t = n; scrollTo(0, 0); const c = this.meta.content; this.meta.content = c + ',minimum-scale=1'; setTimeout(() => { this.meta.content = c; dispatchEvent(new Event('resize')); }, 120); }
@@ -6782,7 +6782,12 @@ for (const k of ['touchend', 'touchcancel']) document.addEventListener(k, e => {
 document.addEventListener('touchstart', () => { TCH.down = 1; }, { passive: true, capture: true }); for (const k of ['touchend', 'touchcancel']) document.addEventListener(k, e => { TCH.down = e.touches.length; }, { passive: true, capture: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { TCH.down = 0; IN.drop(); } });
 window.visualViewport?.addEventListener('resize', () => setTimeout(() => TCH.reset(), 250)); document.addEventListener('focusout', () => setTimeout(() => TCH.reset(), 300)); wrapFn(UI, 'mode', function (b, ...a) { const r = b.apply(this, a); TCH.reset(); return r; });
-{ const s = document.createElement('style'); s.textContent = `*{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}:not(input,textarea){-webkit-user-select:none;user-select:none}html{-webkit-text-size-adjust:100%}#ctl,#ctl *,#c{touch-action:none}
+/* «افتح» و«ادخل» و«اخرج»: الزر فوق منطقة العصا، ويعمل مع اللمسة نفسها لا مع النقرة، فالنقرة لا تصل إذا كان الإبهام الآخر على العصا.
+   ومن لمسه وهو في الهواء يُنفَّذ طلبه عند نزوله */
+{ const P = $('#prompt'); let w = 0; const go = () => { const n = G.near; if (G.mode !== 'play' || !n) return; if (G.pl.gr) { w = 0; G.near = null; n.act(); } else w = .6; };
+  P.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; e.preventDefault(); e.stopPropagation(); setTouch(true); buzz(8); go(); });
+  wrapFn(G, 'tick', function (b, raw, ...a) { const r = b.call(this, raw, ...a); if (w > 0) { w -= raw; if (G.near && G.pl.gr) go(); } return r; }); }
+{ const s = document.createElement('style'); s.textContent = `#prompt{z-index:3}.touch #prompt{min-height:52px;min-width:104px;padding:12px 26px;font-size:20px;border-radius:26px;text-align:center;touch-action:none}*{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}:not(input,textarea){-webkit-user-select:none;user-select:none}html{-webkit-text-size-adjust:100%}#ctl,#ctl *,#c{touch-action:none}
 @media(pointer:coarse){.code textarea,.nm input,.rpt textarea[data-out]{font-size:16px!important}}`; document.head.append(s); }
 
 /* ============================================================
