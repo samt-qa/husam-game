@@ -1137,7 +1137,7 @@ function initInput() {
   const cv = document.getElementById('c'); cv.addEventListener('mousedown', e => { SFX.start(); if (IN.touch || G.mode !== 'play') return; press(e.button === 2 ? 'thr' : 'atk'); }); addEventListener('mouseup', e => { if (!IN.touch && e.button === 0) release('atk'); }); addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('pointerdown', e => { SFX.start(); if (e.pointerType === 'touch') setTouch(true); }, true);
   const pad = document.getElementById('pad'), knob = document.getElementById('knob'); let id = null, ox = 0, oy = 0; const mv = e => { const r = pad.getBoundingClientRect(), R = r.width * .36; let dx = e.clientX - ox, dy = e.clientY - oy; const l = Math.hypot(dx, dy); if (l > R * 1.25) { ox += dx * (1 - R * 1.25 / l); oy += dy * (1 - R * 1.25 / l); dx = e.clientX - ox; dy = e.clientY - oy; } IN.tx = abs(dx) < R * .24 ? 0 : sign(dx) * (abs(dx) < R * .5 ? .5 : 1); IN.ty = abs(dy) > R * .62 && abs(dy) > abs(dx) * .8 ? sign(dy) : 0; const k = min(1, R / (Math.hypot(dx, dy) || 1)); knob.style.transform = `translate(${dx * k}px,${dy * k}px)`; }; const zone = document.getElementById('zone');
-  zone.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; zone.setPointerCapture(id); const r = pad.getBoundingClientRect(); ox = r.left + r.width / 2; oy = r.top + r.height / 2; if (Math.hypot(e.clientX - ox, e.clientY - oy) > r.width * .75) { ox = e.clientX; oy = e.clientY; } pad.classList.add('on'); mv(e); }); zone.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); }); const up = e => { if (e.pointerId !== id) return; id = null; IN.tx = IN.ty = 0; knob.style.transform = ''; pad.classList.remove('on'); }; zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up);
+  zone.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; zone.setPointerCapture(id); const r = pad.getBoundingClientRect(); ox = r.left + r.width / 2; oy = r.top + r.height / 2; if (Math.hypot(e.clientX - ox, e.clientY - oy) > r.width * .75) { ox = e.clientX; oy = e.clientY; } pad.classList.add('on'); mv(e); }); zone.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); }); const up = e => { if (e.pointerId !== id) return; id = null; IN.tx = IN.ty = 0; knob.style.transform = ''; pad.classList.remove('on'); }; zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up); IN.drop = () => { if (id !== null) up({ pointerId: id }); for (const b of document.querySelectorAll('[data-k].on')) { b.classList.remove('on'); release(b.dataset.k); } };
   for (const b of document.querySelectorAll('[data-k]')) { const k = b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); b.classList.add('on'); SFX.start(); buzz(8); press(k); }); const u = () => { b.classList.remove('on'); release(k); }; b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u); }
 }
 function setTouch(v) { if (IN.touch === v) return; IN.touch = v; document.body.classList.toggle('touch', v); }
@@ -6706,7 +6706,7 @@ Object.assign(G, { TQ, PERCH, SHOP, HELP, PM, TBTN, remOf, KEYM, poll: dt => pol
 /* ============================================================
    ١٦) تقرير اللعب والملاحظات: يبقى على جهاز اللاعب، ولا يُرسل شيء إلا إذا نسخه أو فتح النموذج بنفسه
    ============================================================ */
-const VER = '0.9.3', REPO = 'https://github.com/samt-qa/husam-game';
+const VER = '0.9.4', REPO = 'https://github.com/samt-qa/husam-game';
 const RPT = {
   K: 'husam_rpt', d: { lv: {}, n: 0 }, sv: 0, tx: '',
   load() { try { const o = JSON.parse(localStorage[this.K] || 'null'); if (o?.lv) this.d = o; } catch { } },
@@ -6761,6 +6761,29 @@ for (const k of ['fullscreenchange', 'webkitfullscreenchange']) document.addEven
 { const b = $('#title [data-a=full]'); b.innerHTML = 'ملء الشاشة: <span>مغلق</span>'; if (FS.app) b.remove();
   if (FS.can && !FS.app) { const t = document.createElement('b'); t.textContent = 'المس الشاشة لتدور وحدها'; t.style.cssText = 'font:700 17px/1.5 Tajawal;padding:8px 18px;background:var(--red);border-radius:4px'; $('#rot').append(t); } }
 wrapFn(UI, 'init', function (b) { b.call(this); if (FS.app) return; const n = document.createElement('button'); n.dataset.a = 'full'; n.innerHTML = 'ملء الشاشة: <span>مغلق</span>'; n.onclick = () => { SFX.play('ui'); UI.full(); }; $('#pause .list.set').prepend(n); FS.label(); });
+
+/* ============================================================
+   ١٧ب) إيماءات الجوال: آيفون يتجاهل منع التكبير في الصفحة، ويفتح عدسة النص مع الضغط المطوّل.
+   لا يمنعهما إلا إيقاف اللمسة نفسها من أولها
+   ============================================================ */
+const TCH = {
+  free: 'textarea,input,a,#hud button,#dlg,#prompt,#skip', meta: $('meta[name=viewport]'), t: 0,
+  /* سطح اللعب: الأزرار والعصا والمشهد. القوائم تبقى على حالها لتعمل النقرة والتمرير */
+  game(e) { const q = e.target; return !!q.closest?.('#ctl,[data-k],#c') && !q.closest(this.free); },
+  zoomed() { return (window.visualViewport?.scale || 1) > 1.02 || scrollX || scrollY; },
+  /* من علقت صفحته مكبّرة تعود إلى حجمها: إعادة كتابة الوسم تجبر المتصفح على إعادة القياس */
+  reset() { const n = performance.now(); if (n - this.t < 700 || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || !this.zoomed()) return; this.t = n; scrollTo(0, 0); const c = this.meta.content; this.meta.content = c + ',minimum-scale=1'; setTimeout(() => { this.meta.content = c; dispatchEvent(new Event('resize')); }, 120); }
+};
+document.addEventListener('touchstart', e => { if (e.cancelable && (TCH.game(e) || e.touches.length > 1 && !e.target.closest?.('textarea,input'))) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (e.cancelable && (TCH.game(e) || e.touches.length > 1)) e.preventDefault(); }, { passive: false });
+for (const k of ['gesturestart', 'gesturechange', 'dblclick', 'selectstart']) document.addEventListener(k, e => { if (!e.target.closest?.('textarea,input')) e.preventDefault(); }, { passive: false });
+/* لا زر يبقى مضغوطًا بعد رفع الأصابع كلها */
+for (const k of ['touchend', 'touchcancel']) document.addEventListener(k, e => { if (!e.touches.length) setTimeout(() => { if (!TCH.down) IN.drop(); }, 0); }, { passive: true });
+document.addEventListener('touchstart', () => { TCH.down = 1; }, { passive: true, capture: true }); for (const k of ['touchend', 'touchcancel']) document.addEventListener(k, e => { TCH.down = e.touches.length; }, { passive: true, capture: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { TCH.down = 0; IN.drop(); } });
+window.visualViewport?.addEventListener('resize', () => setTimeout(() => TCH.reset(), 250)); document.addEventListener('focusout', () => setTimeout(() => TCH.reset(), 300)); wrapFn(UI, 'mode', function (b, ...a) { const r = b.apply(this, a); TCH.reset(); return r; });
+{ const s = document.createElement('style'); s.textContent = `*{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}:not(input,textarea){-webkit-user-select:none;user-select:none}html{-webkit-text-size-adjust:100%}#ctl,#ctl *,#c{touch-action:none}
+@media(pointer:coarse){.code textarea,.nm input,.rpt textarea[data-out]{font-size:16px!important}}`; document.head.append(s); }
 
 /* ============================================================
    ١٧) وصل اللغة بالصفحة: زرّ التبديل، ومراقبة النصوص، واتجاه الصفحة. القاموس في 15_en.js.
