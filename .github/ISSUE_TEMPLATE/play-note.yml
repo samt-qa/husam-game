@@ -1,0 +1,30 @@
+name: ملاحظة لعب · Play feedback
+description: شيء أزعجك أو أعجبك، أو مكان علقت فيه
+title: "ملاحظة لعب: "
+body:
+  - type: textarea
+    id: note
+    attributes:
+      label: ماذا حدث؟ · What happened?
+      description: أين كنت، وماذا توقعت، وماذا رأيت؟ · Where were you, what did you expect, what did you see?
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: النوع · Kind
+      options:
+        - عطل · Bug
+        - صعب أكثر من اللازم · Too hard
+        - سهل أو ممل · Too easy or dull
+        - بطء أو حرارة · Slow or hot phone
+        - اقتراح · Idea
+        - أعجبني · I liked it
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: تقرير اللعب · Play report
+      description: من اللعبة اضغط «أرسل ملاحظة» ثم «انسخ الملاحظة والتقرير» والصقه هنا. · In the game, choose Send feedback, copy the report and paste it here.
+      render: text
